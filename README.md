@@ -32,6 +32,6 @@ Camera scanning requires HTTPS or localhost and camera permission.
 QR generation and history are handled in the browser.
 
 ## License
-MIT License
+MD ABU HURAYRA PERSONAL LICENSE v1.0
 
 Developed by AK WORLD
