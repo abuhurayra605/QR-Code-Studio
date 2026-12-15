@@ -1,48 +1,37 @@
-# QR Code Studio
+# QR Code Studio v3.0
 
-A free, lightweight and responsive QR Code Generator built with HTML, CSS and JavaScript.
+A fast, free and privacy-friendly QR Code Generator.
+
+**[Live Demo](https://abuhurayra605.github.io/QR-Code-Studio/)**
 
 ## Features
-
-- Generate QR codes from text and URLs
-- Custom QR foreground color
-- Custom background color
-- Download QR codes as PNG
-- Reset and generate again
-- Responsive interface
-- No paid API required
+- QR Code Generator
+- Camera QR Scanner
+- PNG and SVG Download
+- Wi-Fi QR Generator
+- vCard QR Generator
+- Custom QR Size
+- Logo Support
+- QR History
+- Dark and Light Theme
+- Mobile Responsive Design
 
 ## Tech Stack
-
 - HTML5
 - CSS3
 - JavaScript
 - QRCode.js
+- jsQR
 
-## Getting Started
+## Installation
+Clone the repository and open index.html in your browser.
 
-1. Clone this repository.
-2. Open `index.html` in your browser.
-3. Enter text or a URL.
-4. Click Generate.
-5. Download your QR code as PNG.
-
-## Project Structure
-
-- assets/qrcode.min.js
-- index.html
-- style.css
-- script.js
-- README.md
+Camera scanning requires HTTPS or localhost and camera permission.
 
 ## Privacy
-
-QR code generation runs in the browser. The entered text is not sent to a project backend.
+QR generation and history are handled in the browser.
 
 ## License
-
 MIT License
 
----
-
-Built by MD ABU HURAYRA.
+Developed by AK WORLD
