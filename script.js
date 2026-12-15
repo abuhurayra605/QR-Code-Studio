@@ -303,6 +303,7 @@ updateTypeFields();
 
 
 
+
 /* AK_V3_SCANNER_SVG */
 (() => {
   const $ = id => document.getElementById(id);
