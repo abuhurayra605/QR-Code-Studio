@@ -300,3 +300,159 @@ if (localStorage.getItem("qrStudioTheme") === "light") {
 
 renderHistory();
 updateTypeFields();
+
+
+/* AK_V3_SCANNER_SVG */
+(() => {
+  const $v3 = id => document.getElementById(id);
+  const svgBtn = $v3("downloadSvgBtn");
+  const video = $v3("scannerVideo");
+  const startBtn = $v3("startScannerBtn");
+  const stopBtn = $v3("stopScannerBtn");
+  const result = $v3("scannerResult");
+  const copyBtn = $v3("copyScanBtn");
+
+  let stream = null;
+  let detector = null;
+  let scanning = false;
+  let lastResult = "";
+
+  function getQRCanvas() {
+    return document.querySelector("#qrOutput canvas");
+  }
+
+  if (svgBtn) {
+    const originalDownload = svgBtn;
+    originalDownload.disabled = true;
+
+    const observer = new MutationObserver(() => {
+      originalDownload.disabled = !getQRCanvas();
+    });
+    observer.observe(document.getElementById("qrOutput"), {
+      childList: true,
+      subtree: true
+    });
+
+    originalDownload.addEventListener("click", () => {
+      const canvas = getQRCanvas();
+      if (!canvas) return;
+
+      try {
+        const w = canvas.width;
+        const h = canvas.height;
+        const ctx = canvas.getContext("2d");
+        const pixels = ctx.getImageData(0, 0, w, h);
+        const data = pixels.data;
+        const parts = [
+          `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">`,
+          '<rect width="100%" height="100%" fill="white"/>'
+        ];
+
+        for (let y = 0; y < h; y++) {
+          let start = -1;
+          for (let x = 0; x <= w; x++) {
+            let dark = false;
+            if (x < w) {
+              const i = (y * w + x) * 4;
+              const brightness = 0.299 * data[i] +
+                0.587 * data[i + 1] + 0.114 * data[i + 2];
+              dark = brightness < 180;
+            }
+            if (dark && start === -1) start = x;
+            if (!dark && start !== -1) {
+              parts.push(`<rect x="${start}" y="${y}" width="${x-start}" height="1" fill="#111"/>`);
+              start = -1;
+            }
+          }
+        }
+
+        parts.push("</svg>");
+        const blob = new Blob([parts.join("")], {
+          type: "image/svg+xml;charset=utf-8"
+        });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "qr-code.svg";
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      } catch (error) {
+        alert("SVG export failed. Please try again.");
+      }
+    });
+  }
+
+  async function stopCamera() {
+    scanning = false;
+    if (stream) {
+      stream.getTracks().forEach(track => track.stop());
+      stream = null;
+    }
+    if (video) {
+      video.pause();
+      video.srcObject = null;
+    }
+    if (startBtn) startBtn.disabled = false;
+    if (stopBtn) stopBtn.disabled = true;
+  }
+
+  async function scanFrame() {
+    if (!scanning || !detector || !video) return;
+
+    if (video.readyState >= 2) {
+      try {
+        const codes = await detector.detect(video);
+        if (codes.length && codes[0].rawValue) {
+          lastResult = codes[0].rawValue;
+          result.textContent = "Scanned: " + lastResult;
+          copyBtn.disabled = false;
+          await stopCamera();
+          return;
+        }
+      } catch (error) {
+        result.textContent = "Unable to read this frame. Try again.";
+      }
+    }
+
+    if (scanning) requestAnimationFrame(scanFrame);
+  }
+
+  if (startBtn) {
+    startBtn.addEventListener("click", async () => {
+      if (!("BarcodeDetector" in window)) {
+        result.textContent = "QR scanning is not supported by this browser.";
+        return;
+      }
+
+      try {
+        detector = new BarcodeDetector({ formats: ["qr_code"] });
+        stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: "environment" },
+          audio: false
+        });
+        video.srcObject = stream;
+        await video.play();
+        scanning = true;
+        startBtn.disabled = true;
+        stopBtn.disabled = false;
+        result.textContent = "Camera active. Point it at a QR code.";
+        requestAnimationFrame(scanFrame);
+      } catch (error) {
+        result.textContent = "Camera unavailable. Allow camera permission and use HTTPS.";
+        await stopCamera();
+      }
+    });
+
+    stopBtn.addEventListener("click", stopCamera);
+
+    copyBtn.addEventListener("click", async () => {
+      if (!lastResult) return;
+      try {
+        await navigator.clipboard.writeText(lastResult);
+        result.textContent = "Scan result copied.";
+      } catch (error) {
+        result.textContent = lastResult;
+      }
+    });
+  }
+})();

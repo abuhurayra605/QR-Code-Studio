@@ -205,3 +205,35 @@ select, .extra-fields input, .editor input[type="text"],
   .history-panel { padding:16px; }
   .history-item { align-items:flex-start; }
 }
+
+
+/* AK_V3_SCANNER_STYLES */
+#scannerVideo {
+  display: block;
+  width: 100%;
+  max-width: 420px;
+  min-height: 180px;
+  max-height: 360px;
+  margin: 16px auto;
+  object-fit: cover;
+  background: #080d1b;
+  border-radius: 14px;
+}
+.scanner-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: center;
+}
+.scanner-panel {
+  margin-top: 24px;
+}
+#scannerResult {
+  overflow-wrap: anywhere;
+  text-align: center;
+  margin: 14px 0;
+}
+#copyScanBtn {
+  display: block;
+  margin: 10px auto;
+}

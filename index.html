@@ -99,6 +99,7 @@
           </div>
         </div>
         <button id="downloadBtn" class="download-btn" disabled>↓ Download PNG</button>
+        <button id="downloadSvgBtn" class="download-btn" disabled>↓ Download SVG</button>
         <p class="privacy-note">✦ Generated in your browser. Your data stays on your device.</p>
       </div>
     </section>
@@ -109,6 +110,19 @@
         <button id="clearHistoryBtn" class="small-btn">Clear History</button>
       </div>
       <div id="historyList"><p class="hint">Your generated QR codes will appear here.</p></div>
+    </section>
+
+    <section class="panel scanner-panel" id="scannerPanel">
+      <div class="section-heading">
+        <div><span class="step">04 / SCAN</span><h2>QR Scanner</h2></div>
+      </div>
+      <video id="scannerVideo" playsinline muted></video>
+      <div class="scanner-actions">
+        <button id="startScannerBtn" class="download-btn">Start Camera</button>
+        <button id="stopScannerBtn" class="small-btn" disabled>Stop Camera</button>
+      </div>
+      <p id="scannerResult" class="hint">Scan a QR code using your camera.</p>
+      <button id="copyScanBtn" class="small-btn" disabled>Copy Result</button>
     </section>
 
     <section class="features">
