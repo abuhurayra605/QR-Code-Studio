@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#080d1b">
+  <meta name="description" content="Create beautiful QR codes instantly with QR Code Studio.">
+  <title>QR Code Studio | Create QR Codes</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="background-glow"></div>
+
+  <header class="navbar">
+    <a class="brand" href="#">
+      <span class="brand-icon">▦</span>
+      QR<span>Studio</span>
+    </a>
+    <span class="nav-label">FREE QR GENERATOR</span>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div class="eyebrow"><span></span> SIMPLE · FAST · FREE</div>
+      <h1>Create Your<br><span>QR Code.</span></h1>
+      <p>Turn any link or text into a QR code. Generate, preview and download in seconds.</p>
+    </section>
+
+    <section class="workspace">
+      <div class="editor panel">
+        <div class="section-heading">
+          <div>
+            <span class="step">01 / INPUT</span>
+            <h2>QR Generator</h2>
+          </div>
+          <span class="live-dot">● LIVE</span>
+        </div>
+
+        <label for="qrText">Your text or website URL</label>
+        <textarea id="qrText" placeholder="https://example.com" maxlength="2000"></textarea>
+        <div class="input-footer">
+          <span>Enter a URL or any text</span>
+          <span id="charCount">0 / 2000</span>
+        </div>
+
+        <div class="options">
+          <div>
+            <label for="qrColor">QR color</label>
+            <input type="color" id="qrColor" value="#101828">
+          </div>
+          <div>
+            <label for="bgColor">Background</label>
+            <input type="color" id="bgColor" value="#ffffff">
+          </div>
+        </div>
+
+        <button id="generateBtn" class="primary-btn">Generate QR Code <span>↗</span></button>
+        <button id="resetBtn" class="reset-btn">Reset all fields</button>
+        <p id="message" class="message" aria-live="polite"></p>
+      </div>
+
+      <div class="preview panel">
+        <div class="section-heading">
+          <div>
+            <span class="step">02 / PREVIEW</span>
+            <h2>Your QR Code</h2>
+          </div>
+          <span class="preview-tag">PREVIEW</span>
+        </div>
+
+        <div class="qr-stage">
+          <div id="qrOutput" class="qr-output">
+            <div class="placeholder-icon">▦</div>
+            <p>Your QR code will appear here</p>
+            <span>Enter text and press Generate</span>
+          </div>
+        </div>
+
+        <button id="downloadBtn" class="download-btn" disabled>↓ Download PNG</button>
+        <p class="privacy-note">✦ Generated in your browser. Your text is not sent to a server by this app.</p>
+      </div>
+    </section>
+
+    <section class="features">
+      <div><span>⚡</span><h3>Fast</h3><p>Generate in seconds</p></div>
+      <div><span>◇</span><h3>Free</h3><p>No paid subscription</p></div>
+      <div><span>▣</span><h3>Private</h3><p>Browser-based generation</p></div>
+    </section>
+  </main>
+
+  <footer>Made with <span>♥</span> by AK WORLD · QR Code Studio</footer>
+
+  <script src="assets/qrcode.min.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
