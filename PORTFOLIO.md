@@ -1,4 +1,5 @@
 # QR CODE STUDIO
+
 ### A Professional QR Code Generator & Scanner
 
 **Developed by MD ABU HURAYRA**
