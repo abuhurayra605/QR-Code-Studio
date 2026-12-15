@@ -302,157 +302,118 @@ renderHistory();
 updateTypeFields();
 
 
+
 /* AK_V3_SCANNER_SVG */
 (() => {
-  const $v3 = id => document.getElementById(id);
-  const svgBtn = $v3("downloadSvgBtn");
-  const video = $v3("scannerVideo");
-  const startBtn = $v3("startScannerBtn");
-  const stopBtn = $v3("stopScannerBtn");
-  const result = $v3("scannerResult");
-  const copyBtn = $v3("copyScanBtn");
+  const $ = id => document.getElementById(id);
+  const video = $("scannerVideo");
+  const start = $("startScannerBtn");
+  const stop = $("stopScannerBtn");
+  const result = $("scannerResult");
+  const copy = $("copyScanBtn");
+  const svg = $("downloadSvgBtn");
 
   let stream = null;
-  let detector = null;
-  let scanning = false;
+  let active = false;
   let lastResult = "";
+  let lastScan = 0;
+  const canvas = document.createElement("canvas");
+  const ctx = canvas.getContext("2d", { willReadFrequently: true });
 
-  function getQRCanvas() {
-    return document.querySelector("#qrOutput canvas");
+  function stopCamera() {
+    active = false;
+    if (stream) stream.getTracks().forEach(t => t.stop());
+    stream = null;
+    video.pause();
+    video.srcObject = null;
+    start.disabled = false;
+    stop.disabled = true;
   }
 
-  if (svgBtn) {
-    const originalDownload = svgBtn;
-    originalDownload.disabled = true;
+  function scanFrame(now) {
+    if (!active) return;
+    requestAnimationFrame(scanFrame);
 
-    const observer = new MutationObserver(() => {
-      originalDownload.disabled = !getQRCanvas();
-    });
-    observer.observe(document.getElementById("qrOutput"), {
-      childList: true,
-      subtree: true
-    });
+    if (now - lastScan < 250 || video.readyState < 2) return;
+    lastScan = now;
 
-    originalDownload.addEventListener("click", () => {
-      const canvas = getQRCanvas();
-      if (!canvas) return;
+    if (typeof window.jsQR !== "function") {
+      result.textContent = "QR decoder library unavailable.";
+      stopCamera();
+      return;
+    }
 
-      try {
-        const w = canvas.width;
-        const h = canvas.height;
-        const ctx = canvas.getContext("2d");
-        const pixels = ctx.getImageData(0, 0, w, h);
-        const data = pixels.data;
-        const parts = [
-          `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">`,
-          '<rect width="100%" height="100%" fill="white"/>'
-        ];
+    const width = Math.min(video.videoWidth, 640);
+    if (!width) return;
 
-        for (let y = 0; y < h; y++) {
-          let start = -1;
-          for (let x = 0; x <= w; x++) {
-            let dark = false;
-            if (x < w) {
-              const i = (y * w + x) * 4;
-              const brightness = 0.299 * data[i] +
-                0.587 * data[i + 1] + 0.114 * data[i + 2];
-              dark = brightness < 180;
-            }
-            if (dark && start === -1) start = x;
-            if (!dark && start !== -1) {
-              parts.push(`<rect x="${start}" y="${y}" width="${x-start}" height="1" fill="#111"/>`);
-              start = -1;
-            }
-          }
-        }
+    const height = Math.round(width * video.videoHeight / video.videoWidth);
+    canvas.width = width;
+    canvas.height = height;
+    ctx.drawImage(video, 0, 0, width, height);
 
-        parts.push("</svg>");
-        const blob = new Blob([parts.join("")], {
-          type: "image/svg+xml;charset=utf-8"
-        });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement("a");
-        a.href = url;
-        a.download = "qr-code.svg";
-        a.click();
-        setTimeout(() => URL.revokeObjectURL(url), 1000);
-      } catch (error) {
-        alert("SVG export failed. Please try again.");
+    try {
+      const image = ctx.getImageData(0, 0, width, height);
+      const code = window.jsQR(image.data, width, height, {
+        inversionAttempts: "attemptBoth"
+      });
+
+      if (code && code.data) {
+        lastResult = code.data;
+        result.textContent = "Scanned: " + lastResult;
+        copy.disabled = false;
+        stopCamera();
       }
-    });
+    } catch (error) {
+      result.textContent = "Scanning error. Please try again.";
+    }
   }
 
-  async function stopCamera() {
-    scanning = false;
-    if (stream) {
-      stream.getTracks().forEach(track => track.stop());
-      stream = null;
-    }
-    if (video) {
-      video.pause();
-      video.srcObject = null;
-    }
-    if (startBtn) startBtn.disabled = false;
-    if (stopBtn) stopBtn.disabled = true;
-  }
-
-  async function scanFrame() {
-    if (!scanning || !detector || !video) return;
-
-    if (video.readyState >= 2) {
-      try {
-        const codes = await detector.detect(video);
-        if (codes.length && codes[0].rawValue) {
-          lastResult = codes[0].rawValue;
-          result.textContent = "Scanned: " + lastResult;
-          copyBtn.disabled = false;
-          await stopCamera();
-          return;
-        }
-      } catch (error) {
-        result.textContent = "Unable to read this frame. Try again.";
-      }
+  start.addEventListener("click", async () => {
+    if (!navigator.mediaDevices?.getUserMedia) {
+      result.textContent = "Camera requires HTTPS and browser permission.";
+      return;
     }
 
-    if (scanning) requestAnimationFrame(scanFrame);
-  }
-
-  if (startBtn) {
-    startBtn.addEventListener("click", async () => {
-      if (!("BarcodeDetector" in window)) {
-        result.textContent = "QR scanning is not supported by this browser.";
+    try {
+      if (typeof window.jsQR !== "function") {
+        result.textContent = "QR decoder did not load. Refresh the page.";
         return;
       }
 
-      try {
-        detector = new BarcodeDetector({ formats: ["qr_code"] });
-        stream = await navigator.mediaDevices.getUserMedia({
-          video: { facingMode: "environment" },
-          audio: false
-        });
-        video.srcObject = stream;
-        await video.play();
-        scanning = true;
-        startBtn.disabled = true;
-        stopBtn.disabled = false;
-        result.textContent = "Camera active. Point it at a QR code.";
-        requestAnimationFrame(scanFrame);
-      } catch (error) {
-        result.textContent = "Camera unavailable. Allow camera permission and use HTTPS.";
-        await stopCamera();
-      }
-    });
+      stream = await navigator.mediaDevices.getUserMedia({
+        audio: false,
+        video: { facingMode: { ideal: "environment" } }
+      });
 
-    stopBtn.addEventListener("click", stopCamera);
+      video.srcObject = stream;
+      await video.play();
 
-    copyBtn.addEventListener("click", async () => {
-      if (!lastResult) return;
-      try {
-        await navigator.clipboard.writeText(lastResult);
-        result.textContent = "Scan result copied.";
-      } catch (error) {
-        result.textContent = lastResult;
-      }
-    });
-  }
+      active = true;
+      lastScan = 0;
+      start.disabled = true;
+      stop.disabled = false;
+      result.textContent = "Camera active. Point at a QR code.";
+      requestAnimationFrame(scanFrame);
+    } catch (error) {
+      stopCamera();
+      result.textContent =
+        error.name === "NotAllowedError"
+          ? "Camera permission denied. Allow camera access in browser settings."
+          : "Camera unavailable. Check permission and try again.";
+    }
+  });
+
+  stop.addEventListener("click", stopCamera);
+
+  copy.addEventListener("click", async () => {
+    if (!lastResult) return;
+    try {
+      await navigator.clipboard.writeText(lastResult);
+      result.textContent = "Scan result copied.";
+    } catch {
+      result.textContent = lastResult;
+    }
+  });
+
+  window.addEventListener("pagehide", stopCamera);
 })();
